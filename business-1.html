@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vortex Business</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --bg-2:#0a0f1f;
+      --panel:#121936;
+      --card:#182144;
+      --text:#edf2ff;
+      --muted:#a8b3d1;
+      --accent:#6ea8fe;
+      --accent-2:#7ef0c9;
+      --danger:#ff7a7a;
+      --border:rgba(255,255,255,.1);
+      --shadow:0 20px 60px rgba(0,0,0,.25);
+      --radius:20px;
+      --user-bubble:#1f2b57;
+      --sidebar-bg:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      --panel-bg:rgba(255,255,255,.03);
+      --input-bg:rgba(255,255,255,.04);
+      --topbar-bg:rgba(255,255,255,.02);
+      --body-gradient:
+        radial-gradient(circle at top left, rgba(110,168,254,.18), transparent 30%),
+        radial-gradient(circle at top right, rgba(126,240,201,.10), transparent 25%),
+        linear-gradient(180deg, #09101f, #0b1020 40%, #0a0f1f 100%);
+    }
+
+    body.light{
+      --bg:#eef4ff;
+      --bg-2:#dfe9ff;
+      --panel:#ffffff;
+      --card:#f7faff;
+      --text:#17233f;
+      --muted:#5b6888;
+      --accent:#3e7bfa;
+      --accent-2:#25c59b;
+      --danger:#d95353;
+      --border:rgba(23,35,63,.10);
+      --shadow:0 20px 60px rgba(24,45,94,.12);
+      --user-bubble:#dfeaff;
+      --sidebar-bg:linear-gradient(180deg, rgba(255,255,255,.95), rgba(245,248,255,.92));
+      --panel-bg:rgba(62,123,250,.04);
+      --input-bg:#ffffff;
+      --topbar-bg:rgba(255,255,255,.75);
+      --body-gradient:
+        radial-gradient(circle at top left, rgba(62,123,250,.14), transparent 30%),
+        radial-gradient(circle at top right, rgba(37,197,155,.10), transparent 25%),
+        linear-gradient(180deg, #f6f9ff, #eef4ff 40%, #e7efff 100%);
+    }
+
+    *{box-sizing:border-box}
+    html,body{
+      margin:0;
+      height:100%;
+      font-family:Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:var(--body-gradient);
+      color:var(--text);
+      transition:background .25s ease,color .25s ease;
+    }
+
+    .app{
+      display:grid;
+      grid-template-columns:350px 1fr;
+      gap:18px;
+      height:100vh;
+      padding:18px;
+    }
+
+    .sidebar,.main{
+      background:var(--sidebar-bg);
+      border:1px solid var(--border);
+      box-shadow:var(--shadow);
+      border-radius:var(--radius);
+      backdrop-filter:blur(12px);
+      overflow:hidden;
+    }
+
+    .sidebar{
+      padding:18px;
+      display:flex;
+      flex-direction:column;
+      gap:16px;
+      overflow:auto;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+
+    .logo{
+      width:48px;height:48px;border-radius:14px;
+      background:linear-gradient(135deg, var(--accent), var(--accent-2));
+      color:#071120;
+      display:grid;place-items:center;
+      font-weight:800;font-size:22px;
+    }
+
+    .brand h1{margin:0;font-size:18px}
+    .brand p{margin:4px 0 0;color:var(--muted);font-size:12px}
+
+    .panel{
+      background:var(--panel-bg);
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:14px;
+    }
+
+    .panel h2{
+      margin:0 0 10px;
+      font-size:14px;
+      color:var(--text);
+    }
+
+    .chips{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+
+    .chip{
+      padding:10px 12px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:var(--panel-bg);
+      color:var(--text);
+      cursor:pointer;
+      font-size:13px;
+      transition:.2s ease;
+    }
+
+    .chip:hover{
+      transform:translateY(-1px);
+      border-color:rgba(110,168,254,.45);
+      background:rgba(110,168,254,.10);
+    }
+
+    .saved-list{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      max-height:320px;
+      overflow:auto;
+    }
+
+    .saved-item{
+      border:1px solid var(--border);
+      border-radius:16px;
+      background:var(--panel-bg);
+      padding:12px;
+    }
+
+    .saved-question{
+      font-size:13px;
+      line-height:1.5;
+      color:var(--text);
+      margin-bottom:10px;
+      word-break:break-word;
+    }
+
+    .saved-actions{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    button{
+      border:none;
+      cursor:pointer;
+      border-radius:14px;
+      padding:11px 14px;
+      font-weight:600;
+      transition:.2s ease;
+    }
+
+    button:hover{transform:translateY(-1px);opacity:.96}
+
+    .btn-primary{
+      background:linear-gradient(135deg, var(--accent), #88b8ff);
+      color:#081222;
+    }
+
+    .btn-secondary{
+      background:var(--panel-bg);
+      color:var(--text);
+      border:1px solid var(--border);
+    }
+
+    .btn-danger{
+      background:rgba(255,122,122,.12);
+      color:var(--danger);
+      border:1px solid rgba(255,122,122,.2);
+    }
+
+    .tiny-btn{
+      padding:8px 10px;
+      font-size:12px;
+      border-radius:12px;
+    }
+
+    .small{
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.5;
+    }
+
+    .badge{
+      display:inline-block;
+      font-size:11px;
+      padding:5px 8px;
+      border-radius:999px;
+      background:rgba(110,168,254,.12);
+      border:1px solid rgba(110,168,254,.25);
+      color:var(--text);
+      margin-bottom:10px;
+    }
+
+    .main{
+      display:grid;
+      grid-template-rows:auto 1fr auto;
+      min-width:0;
+    }
+
+    .topbar{
+      padding:16px 18px;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      background:var(--topbar-bg);
+    }
+
+    .topbar h2{margin:0;font-size:18px}
+    .topbar p{margin:4px 0 0;color:var(--muted);font-size:13px}
+
+    .actions{
+      display:flex;gap:10px;flex-wrap:wrap;
+    }
+
+    .chat{
+      overflow:auto;
+      padding:20px;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+      scroll-behavior:smooth;
+    }
+
+    .message{
+      display:flex;
+      gap:12px;
+      max-width:900px;
+      animation:fadeIn .2s ease;
+    }
+
+    .message.user{
+      align-self:flex-end;
+      flex-direction:row-reverse;
+    }
+
+    .avatar{
+      width:40px;height:40px;border-radius:12px;
+      display:grid;place-items:center;
+      font-size:14px;font-weight:800;flex:0 0 40px;
+    }
+
+    .avatar.ai{
+      background:linear-gradient(135deg, var(--accent), var(--accent-2));
+      color:#081222;
+    }
+
+    .avatar.user{
+      background:#2a335f;color:#fff;border:1px solid var(--border);
+    }
+
+    body.light .avatar.user{
+      background:#cfe0ff;
+      color:#18335f;
+    }
+
+    .bubble{
+      padding:14px 16px;
+      border-radius:18px;
+      background:var(--card);
+      border:1px solid var(--border);
+      white-space:pre-wrap;
+      line-height:1.6;
+      box-shadow:0 8px 30px rgba(0,0,0,.08);
+      color:var(--text);
+    }
+
+    .message.user .bubble{background:var(--user-bubble)}
+
+    .meta{
+      font-size:11px;
+      color:var(--muted);
+      margin-top:6px;
+    }
+
+    .composer{
+      border-top:1px solid var(--border);
+      padding:16px;
+      background:var(--topbar-bg);
+    }
+
+    .composer-box{
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:12px;
+      align-items:end;
+    }
+
+    textarea{
+      width:100%;
+      min-height:64px;
+      max-height:180px;
+      resize:vertical;
+      border-radius:18px;
+      border:1px solid var(--border);
+      background:var(--input-bg);
+      color:var(--text);
+      padding:14px 16px;
+      outline:none;
+      font:inherit;
+      line-height:1.5;
+    }
+
+    textarea:focus{
+      border-color:rgba(110,168,254,.6);
+      box-shadow:0 0 0 4px rgba(110,168,254,.12);
+    }
+
+    .hint{
+      color:var(--muted);
+      font-size:12px;
+      margin-top:10px;
+    }
+
+    .typing{
+      display:inline-flex;
+      gap:5px;
+      align-items:center;
+    }
+
+    .typing span{
+      width:7px;height:7px;border-radius:50%;
+      background:#7f94c8;
+      opacity:.45;
+      animation:bounce 1s infinite;
+    }
+
+    .typing span:nth-child(2){animation-delay:.15s}
+    .typing span:nth-child(3){animation-delay:.3s}
+
+    .empty-state{
+      margin:auto;
+      max-width:720px;
+      text-align:center;
+      color:var(--muted);
+      padding:20px;
+    }
+
+    .empty-state h3{
+      color:var(--text);
+      margin-bottom:8px;
+    }
+
+    @keyframes bounce{
+      0%,80%,100%{transform:translateY(0);opacity:.35}
+      40%{transform:translateY(-5px);opacity:1}
+    }
+
+    @keyframes fadeIn{
+      from{opacity:0;transform:translateY(6px)}
+      to{opacity:1;transform:translateY(0)}
+    }
+
+    @media (max-width:980px){
+      .app{
+        grid-template-columns:1fr;
+        height:auto;
+        min-height:100vh;
+      }
+      .sidebar{order:2}
+      .main{min-height:70vh}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">VB</div>
+        <div>
+          <h1>Vortex Business</h1>
+          <p>AI startup, growth, and investing assistant</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Quick prompts</h2>
+        <div class="chips">
+          <div class="chip" data-prompt="Give me 5 startup ideas with low budget.">Low-budget startup ideas</div>
+          <div class="chip" data-prompt="How can I grow my startup to first 100 customers?">Growth to 100 customers</div>
+          <div class="chip" data-prompt="How should I evaluate investing in an early-stage startup?">Startup investing guide</div>
+          <div class="chip" data-prompt="Create a business plan for an AI SaaS startup.">AI SaaS business plan</div>
+          <div class="chip" data-prompt="How do I pitch my startup to investors?">Pitch investors</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Auto-saved prompts</h2>
+        <div class="badge" id="savedCount">0 saved</div>
+        <div class="saved-list" id="savedList"></div>
+      </div>
+
+      <div class="panel">
+        <h2>What it answers</h2>
+        <div class="small">
+          • Startup ideas and niche suggestions<br>
+          • Business growth and marketing strategy<br>
+          • Startup investing and due diligence advice<br>
+          • Pitch deck, pricing, and planning support<br>
+          • Context-aware answers based on your question
+        </div>
+      </div>
+
+      <div class="small">
+        Saved prompts and selected theme are stored in your browser.
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h2>Vortex Business</h2>
+          <p>Ask business questions, switch theme, and start a new chat anytime.</p>
+        </div>
+        <div class="actions">
+          <button class="btn-secondary" id="themeToggleBtn">Toggle Light/Dark</button>
+          <button class="btn-primary" id="newChatBtn">New Chat</button>
+          <button class="btn-secondary" id="exportBtn">Export Chat</button>
+          <button class="btn-danger" id="clearSavedBtn">Clear Saved Prompts</button>
+        </div>
+      </div>
+
+      <div class="chat" id="chat">
+        <div class="empty-state" id="emptyState">
+          <h3>Ask your business question</h3>
+          <p>Example: “What startup should I build with $5000?” or “Should I invest in a fintech startup?”</p>
+        </div>
+      </div>
+
+      <div class="composer">
+        <div class="composer-box">
+          <div>
+            <textarea id="userInput" placeholder="Type your question here..."></textarea>
+            <div class="hint">Press Enter to send • Shift + Enter for a new line</div>
+          </div>
+          <button class="btn-primary" id="sendBtn">Send</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const body = document.body;
+    const chatEl = document.getElementById("chat");
+    const inputEl = document.getElementById("userInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const exportBtn = document.getElementById("exportBtn");
+    const newChatBtn = document.getElementById("newChatBtn");
+    const clearSavedBtn = document.getElementById("clearSavedBtn");
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
+    const emptyState = document.getElementById("emptyState");
+    const savedListEl = document.getElementById("savedList");
+    const savedCountEl = document.getElementById("savedCount");
+    const chips = document.querySelectorAll(".chip");
+
+    let messages = JSON.parse(localStorage.getItem("vb_theme_messages") || "[]");
+    let savedPrompts = JSON.parse(localStorage.getItem("vb_theme_saved_prompts") || "[]");
+    let theme = localStorage.getItem("vb_theme_mode") || "dark";
+
+    function applyTheme() {
+      if (theme === "light") {
+        body.classList.add("light");
+      } else {
+        body.classList.remove("light");
+      }
+      localStorage.setItem("vb_theme_mode", theme);
+    }
+
+    function nowTime() {
+      return new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+    }
+
+    function saveMessages() {
+      localStorage.setItem("vb_theme_messages", JSON.stringify(messages));
+    }
+
+    function savePrompts() {
+      localStorage.setItem("vb_theme_saved_prompts", JSON.stringify(savedPrompts));
+      renderSavedPrompts();
+    }
+
+    function addMessage(role, content) {
+      messages.push({ role, content, time: nowTime() });
+      saveMessages();
+      renderMessages();
+    }
+
+    function renderMessages() {
+      chatEl.innerHTML = "";
+      if (!messages.length) {
+        chatEl.appendChild(emptyState);
+        return;
+      }
+
+      messages.forEach(msg => {
+        const wrap = document.createElement("div");
+        wrap.className = `message ${msg.role}`;
+
+        const avatar = document.createElement("div");
+        avatar.className = `avatar ${msg.role === "assistant" ? "ai" : "user"}`;
+        avatar.textContent = msg.role === "assistant" ? "VB" : "YOU";
+
+        const body = document.createElement("div");
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+        bubble.textContent = msg.content;
+
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.textContent = (msg.role === "assistant" ? "Vortex Business" : "You") + " • " + msg.time;
+
+        body.appendChild(bubble);
+        body.appendChild(meta);
+        wrap.appendChild(avatar);
+        wrap.appendChild(body);
+        chatEl.appendChild(wrap);
+      });
+
+      chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
+    function showTyping() {
+      const wrap = document.createElement("div");
+      wrap.className = "message assistant";
+      wrap.id = "typingMsg";
+      wrap.innerHTML = `
+        <div class="avatar ai">VB</div>
+        <div>
+          <div class="bubble"><span class="typing"><span></span><span></span><span></span></span></div>
+          <div class="meta">Vortex Business • thinking...</div>
+        </div>
+      `;
+      if (emptyState.parentNode === chatEl) emptyState.remove();
+      chatEl.appendChild(wrap);
+      chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
+    function hideTyping() {
+      const t = document.getElementById("typingMsg");
+      if (t) t.remove();
+    }
+
+    function autoSavePrompt(question) {
+      const q = question.trim();
+      if (!q) return;
+
+      const exists = savedPrompts.some(p => p.text.toLowerCase() === q.toLowerCase());
+      if (exists) return;
+
+      savedPrompts.unshift({
+        id: Date.now() + Math.random().toString(16).slice(2),
+        text: q,
+        createdAt: new Date().toISOString()
+      });
+
+      if (savedPrompts.length > 30) {
+        savedPrompts = savedPrompts.slice(0, 30);
+      }
+
+      savePrompts();
+    }
+
+    function renderSavedPrompts() {
+      savedListEl.innerHTML = "";
+      savedCountEl.textContent = `${savedPrompts.length} saved`;
+
+      if (!savedPrompts.length) {
+        const empty = document.createElement("div");
+        empty.className = "small";
+        empty.textContent = "Your questions will appear here automatically after you send them.";
+        savedListEl.appendChild(empty);
+        return;
+      }
+
+      savedPrompts.forEach(prompt => {
+        const item = document.createElement("div");
+        item.className = "saved-item";
+
+        const q = document.createElement("div");
+        q.className = "saved-question";
+        q.textContent = prompt.text;
+
+        const actions = document.createElement("div");
+        actions.className = "saved-actions";
+
+        const useBtn = document.createElement("button");
+        useBtn.className = "btn-secondary tiny-btn";
+        useBtn.textContent = "Use";
+        useBtn.onclick = () => {
+          inputEl.value = prompt.text;
+          inputEl.focus();
+        };
+
+        const askBtn = document.createElement("button");
+        askBtn.className = "btn-primary tiny-btn";
+        askBtn.textContent = "Ask";
+        askBtn.onclick = () => {
+          handleSend(prompt.text);
+        };
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn-danger tiny-btn";
+        delBtn.textContent = "Delete";
+        delBtn.onclick = () => {
+          savedPrompts = savedPrompts.filter(p => p.id !== prompt.id);
+          savePrompts();
+        };
+
+        actions.appendChild(useBtn);
+        actions.appendChild(askBtn);
+        actions.appendChild(delBtn);
+
+        item.appendChild(q);
+        item.appendChild(actions);
+        savedListEl.appendChild(item);
+      });
+    }
+
+    function getContextSummary() {
+      return messages
+        .filter(m => m.role === "user")
+        .slice(-3)
+        .map(m => m.content)
+        .join(" | ")
+        .toLowerCase();
+    }
+
+    function analyzeQuestion(text) {
+      const t = text.toLowerCase();
+      const context = getContextSummary();
+
+      return {
+        startup: /startup|business idea|idea|launch|niche|saas|app/.test(t),
+        growth: /grow|growth|customers|sales|marketing|traction|revenue|scale/.test(t),
+        investing: /invest|investing|angel|vc|valuation|due diligence|funding/.test(t),
+        pitch: /pitch|deck|presentation/.test(t),
+        plan: /plan|roadmap|strategy|steps/.test(t),
+        ai: /\bai\b|automation|artificial intelligence/.test(t),
+        ecommerce: /ecommerce|e-commerce|shopify|store|d2c/.test(t),
+        lowBudget: /low budget|cheap|small capital|\$|budget|bootstrap/.test(t),
+        context
+      };
+    }
+
+    function answerStartup(intent) {
+      let ideas = [];
+      if (intent.ai) {
+        ideas = [
+          "AI customer support assistant for small online stores.",
+          "AI sales follow-up tool for service businesses.",
+          "AI business plan generator for first-time founders.",
+          "AI operations assistant for agencies and freelancers.",
+          "Vertical AI tool for healthcare, real estate, or legal admins."
+        ];
+      } else if (intent.ecommerce) {
+        ideas = [
+          "A niche e-commerce brand focused on eco-friendly products.",
+          "A Shopify optimization agency for small stores.",
+          "A subscription box for a high-retention niche.",
+          "A product research tool for D2C sellers.",
+          "A post-purchase upsell and retention service."
+        ];
+      } else if (intent.lowBudget) {
+        ideas = [
+          "A lead generation agency for one local niche.",
+          "A digital product business selling templates and guides.",
+          "A newsletter and paid community in a niche market.",
+          "A no-code automation service for small businesses.",
+          "A content repurposing service for founders and creators."
+        ];
+      } else {
+        ideas = [
+          "A micro-SaaS solving one repetitive business workflow.",
+          "A startup service business that later becomes software.",
+          "A niche B2B marketplace for underserved industries.",
+          "A local business growth consultancy with productized services.",
+          "A subscription-based business intelligence service."
+        ];
+      }
+
+      return `Based on your question, here are relevant startup ideas:
+
+1. ${ideas[0]}
+2. ${ideas[1]}
+3. ${ideas[2]}
+4. ${ideas[3]}
+5. ${ideas[4]}
+
+How to choose the best one:
+- Pick the idea closest to your skills
+- Validate demand with 10 potential users
+- Test whether people will pay before building too much
+
+If you want, I can also turn one of these into a full business plan.`;
+    }
+
+    function answerGrowth() {
+      return `Here’s a business growth answer related to your question:
+
+1. Define your target customer clearly
+- Know who they are
+- Know their biggest pain points
+- Focus on one customer segment first
+
+2. Improve your offer
+- Make your value proposition simple
+- Show why your product is better or faster
+- Add proof such as testimonials or case studies
+
+3. Get customers through focused channels
+- Outbound outreach
+- Social content
+- Partnerships
+- Paid ads
+- Referral systems
+
+4. Track key metrics
+- Leads
+- Conversion rate
+- Revenue
+- Customer acquisition cost
+- Retention rate
+
+5. Optimize every week
+- See what channel brings best results
+- Improve message, pricing, and onboarding
+
+If you share your business type, I can give you a customized growth strategy.`;
+    }
+
+    function answerInvesting() {
+      return `Here’s a startup investing answer related to your question:
+
+Before investing in a startup, review these areas:
+
+1. Founders
+- Strong domain knowledge
+- Ability to execute
+- Honest communication and resilience
+
+2. Market
+- Growing industry
+- Large enough opportunity
+- Clear demand
+
+3. Product
+- Solves a painful problem
+- Better than alternatives
+- Easy to understand and adopt
+
+4. Traction
+- Revenue growth
+- Active users
+- Retention
+- Paying customers
+- Partnerships or pilots
+
+5. Financial risk
+- Burn rate
+- Runway
+- Valuation
+- Cap table
+- Funding needs
+
+6. Return potential
+- Can the startup become much larger?
+- Is there a moat such as technology, brand, or distribution?
+
+Important:
+Startup investing is high risk, so do due diligence and diversify.
+
+If you want, I can help analyze a specific startup opportunity step by step.`;
+    }
+
+    function answerPitch() {
+      return `Here’s how to answer your pitch-related question:
+
+Use this investor pitch structure:
+1. Problem
+2. Solution
+3. Market size
+4. Traction
+5. Business model
+6. Competition
+7. Go-to-market
+8. Team
+9. Fundraising ask
+
+Best practice:
+- Keep slides simple
+- Focus on proof, not hype
+- Show growth, demand, and why your team can win
+
+If you want, I can draft a startup pitch for your idea.`;
+    }
+
+    function answerPlan() {
+      return `Here is a practical plan related to your question:
+
+Phase 1: Validate
+- Talk to potential customers
+- Confirm their main problem
+- Test messaging and demand
+
+Phase 2: Launch
+- Build a minimum version
+- Get first users or first paying customers
+- Collect feedback and improve fast
+
+Phase 3: Grow
+- Choose one customer acquisition channel
+- Improve conversion and retention
+- Track weekly KPIs
+
+Core KPIs:
+- Leads
+- Conversion
+- Revenue
+- Churn
+- Retention
+- Customer acquisition cost
+
+If you tell me your industry, I can build a more exact 30-day or 90-day plan.`;
+    }
+
+    function answerGeneral(text) {
+      if (/hello|hi|hey/.test(text.toLowerCase())) {
+        return "Hello — I’m Vortex Business. Ask me about startup ideas, growth strategy, investing, pitch decks, or business planning.";
+      }
+
+      return `I can answer questions related to:
+- Startup ideas
+- Business growth
+- Customer acquisition
+- Startup investing
+- Pitch decks
+- Business plans
+
+Ask something like:
+- Give me startup ideas in AI
+- How can I grow my startup?
+- Should I invest in a startup with low traction?
+- Create a business plan for a SaaS company`;
+    }
+
+    function generateAnswer(text) {
+      const intent = analyzeQuestion(text);
+
+      if (intent.pitch) return answerPitch();
+      if (intent.investing) return answerInvesting();
+      if (intent.growth && intent.plan) return answerGrowth() + "\n\n" + answerPlan();
+      if (intent.growth) return answerGrowth();
+      if (intent.startup) return answerStartup(intent);
+      if (intent.plan) return answerPlan();
+
+      if (intent.context.includes("startup") && /it|this|that|which one|best one/.test(text.toLowerCase())) {
+        return `You seem to be referring to your recent startup discussion. The best option usually depends on:
+- Your experience
+- Speed to market
+- Demand from real users
+- Ability to sell
+
+A strong choice is usually the one with a painful customer problem and easy access to buyers. If you want, send me the startup options again and I’ll compare them.`;
+      }
+
+      return answerGeneral(text);
+    }
+
+    function handleSend(prefilled = null) {
+      const text = (prefilled || inputEl.value).trim();
+      if (!text) return;
+
+      autoSavePrompt(text);
+      addMessage("user", text);
+      inputEl.value = "";
+      showTyping();
+
+      setTimeout(() => {
+        hideTyping();
+        addMessage("assistant", generateAnswer(text));
+      }, 700 + Math.random() * 800);
+    }
+
+    sendBtn.addEventListener("click", () => handleSend());
+
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        handleSend();
+      }
+    });
+
+    chips.forEach(chip => {
+      chip.addEventListener("click", () => handleSend(chip.dataset.prompt));
+    });
+
+    exportBtn.addEventListener("click", () => {
+      const text = messages.map(m => `[${m.time}] ${m.role.toUpperCase()}: ${m.content}`).join("\n\n");
+      const blob = new Blob([text || "No chat yet"], { type: "text/plain" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "vortex-business-chat.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    newChatBtn.addEventListener("click", () => {
+      if (!confirm("Start a new chat? Current chat history will be cleared.")) return;
+      messages = [];
+      saveMessages();
+      renderMessages();
+      setTimeout(() => {
+        addMessage("assistant", "New chat started. Ask me about startup ideas, business growth, or investing.");
+      }, 150);
+    });
+
+    clearSavedBtn.addEventListener("click", () => {
+      if (!confirm("Clear all saved prompts?")) return;
+      savedPrompts = [];
+      savePrompts();
+    });
+
+    themeToggleBtn.addEventListener("click", () => {
+      theme = theme === "dark" ? "light" : "dark";
+      applyTheme();
+    });
+
+    applyTheme();
+    renderSavedPrompts();
+
+    if (!messages.length) {
+      addMessage("assistant", "Hi — I’m Vortex Business. Ask me anything about startup ideas, business growth, or startup investing. Your prompts will be saved automatically for quick reuse.");
+    } else {
+      renderMessages();
+    }
+  </script>
+</body>
+</html>
